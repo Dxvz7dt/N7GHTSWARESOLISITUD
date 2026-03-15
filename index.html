@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitud de Staff - Discord</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5865F2 0%, #4752C4 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .discord-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            border-left: 4px solid #5865F2;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        .info-section h2 {
+            color: #5865F2;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .info-section p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .application-form {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #5865F2;
+            box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group.hidden {
+            display: none;
+        }
+
+        .form-group.visible {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #5865F2 0%, #4752C4 100%);
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(88, 101, 242, 0.3);
+        }
+
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(88, 101, 242, 0.3);
+            border-radius: 50%;
+            border-top-color: #5865F2;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <div class="discord-icon">📋</div>
+                Solicitud de Staff
+            </h1>
+            <p>Únete a nuestro equipo de moderación</p>
+        </div>
+
+        <div class="content">
+            <div class="info-section">
+                <h2>📌 Instrucciones</h2>
+                <p>Completa este formulario para solicitar un puesto en nuestro equipo de staff. Responde con sinceridad y detalle. Analizaremos tu solicitud y nos pondremos en contacto contigo pronto.</p>
+            </div>
+
+            <form class="application-form" id="applicationForm">
+                <!-- Campo de Usuario de Discord -->
+                <div class="form-group">
+                    <label for="discordUser">Usuario de Discord <span class="required">*</span></label>
+                    <input 
+                        type="text" 
+                        id="discordUser" 
+                        name="discordUser" 
+                        placeholder="Tu nombre de usuario en Discord" 
+                        required
+                    >
+                </div>
+
+                <!-- Campo de Correo Electrónico -->
+                <div class="form-group">
+                    <label for="email">Correo Electrónico <span class="required">*</span></label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="tu@correo.com" 
+                        required
+                    >
+                </div>
+
+                <!-- Campo de Rango a Solicitar -->
+                <div class="form-group">
+                    <label for="position">¿Qué puesto solicitas? <span class="required">*</span></label>
+                    <select id="position" name="position" required onchange="updateFields()">
+                        <option value="">-- Selecciona una opción --</option>
+                        <option value="admin">Admin</option>
+                        <option value="developer">Developer</option>
+                        <option value="helper">Helper</option>
+                    </select>
+                </div>
+
+                <!-- Campos específicos para ADMIN -->
+                <div id="adminFields" class="form-group hidden">
+                    <label for="scriptingLevel">Nivel de Scripting <span class="required">*</span></label>
+                    <select id="scriptingLevel" name="scriptingLevel">
+                        <option value="">-- Selecciona tu nivel --</option>
+                        <option value="basico">Básico</option>
+                        <option value="medio">Medio</option>
+                        <option value="experto">Experto</option>
+                    </select>
+                </div>
+
+                <div id="scriptingKnowledge" class="form-group hidden">
+                    <label for="scriptingDesc">Describe tu conocimiento en Scripting <span class="required">*</span></label>
+                    <textarea 
+                        id="scriptingDesc" 
+                        name="scriptingDesc" 
+                        placeholder="Cuéntanos qué lenguajes conoces, proyectos en los que has trabajado, etc..."
+                    ></textarea>
+                </div>
+
+                <div id="adminHelp" class="form-group hidden">
+                    <label for="adminHelpDesc">¿Cómo ayudarías al servidor a mejorar? <span class="required">*</span></label>
+                    <textarea 
+                        id="adminHelpDesc" 
+                        name="adminHelpDesc" 
+                        placeholder="Explica cómo contribuirías al crecimiento y mejora del servidor..."
+                    ></textarea>
+                </div>
+
+                <div id="adminPromotion" class="form-group hidden">
+                    <label for="adminPromotionDesc">¿Cómo promocionarías el Discord? <span class="required">*</span></label>
+                    <textarea 
+                        id="adminPromotionDesc" 
+                        name="adminPromotionDesc" 
+                        placeholder="Describe tus estrategias para promover y hacer crecer el servidor..."
+                    ></textarea>
+                </div>
+
+                <!-- Campos específicos para DEVELOPER -->
+                <div id="developerFields" class="form-group hidden">
+                    <label for="devScriptingLevel">Nivel de Scripting <span class="required">*</span></label>
+                    <select id="devScriptingLevel" name="devScriptingLevel">
+                        <option value="">-- Selecciona tu nivel --</option>
+                        <option value="basico">Básico</option>
+                        <option value="medio">Medio</option>
+                        <option value="experto">Experto</option>
+                    </select>
+                </div>
+
+                <div id="devScriptingKnowledge" class="form-group hidden">
+                    <label for="devScriptingDesc">Describe tu conocimiento en Scripting <span class="required">*</span></label>
+                    <textarea 
+                        id="devScriptingDesc" 
+                        name="devScriptingDesc" 
+                        placeholder="Cuéntanos qué lenguajes conoces, proyectos en los que has trabajado, etc..."
+                    ></textarea>
+                </div>
+
+                <div id="devHelp" class="form-group hidden">
+                    <label for="devHelpDesc">¿Cómo ayudarías al servidor a mejorar? <span class="required">*</span></label>
+                    <textarea 
+                        id="devHelpDesc" 
+                        name="devHelpDesc" 
+                        placeholder="Explica cómo contribuirías al crecimiento y mejora del servidor..."
+                    ></textarea>
+                </div>
+
+                <div id="devPromotion" class="form-group hidden">
+                    <label for="devPromotionDesc">¿Cómo promocionarías el Discord? <span class="required">*</span></label>
+                    <textarea 
+                        id="devPromotionDesc" 
+                        name="devPromotionDesc" 
+                        placeholder="Describe tus estrategias para promover y hacer crecer el servidor..."
+                    ></textarea>
+                </div>
+
+                <!-- Campos específicos para HELPER -->
+                <div id="helperFields" class="form-group hidden">
+                    <label for="helperWhy">¿Por qué quieres ser Helper? <span class="required">*</span></label>
+                    <textarea 
+                        id="helperWhy" 
+                        name="helperWhy" 
+                        placeholder="Cuéntanos tu motivación para unirte al equipo de helpers..."
+                    ></textarea>
+                </div>
+
+                <div id="helperHelp" class="form-group hidden">
+                    <label for="helperHelpDesc">¿Cómo ayudarías a los miembros? <span class="required">*</span></label>
+                    <textarea 
+                        id="helperHelpDesc" 
+                        name="helperHelpDesc" 
+                        placeholder="Explica cómo asistirías y apoyarías a los miembros del servidor..."
+                    ></textarea>
+                </div>
+
+                <div id="helperPromotion" class="form-group hidden">
+                    <label for="helperPromotionDesc">¿Cómo promocionarías el Discord? <span class="required">*</span></label>
+                    <textarea 
+                        id="helperPromotionDesc" 
+                        name="helperPromotionDesc" 
+                        placeholder="Describe cómo ayudarías a promocionar y crecer el servidor..."
+                    ></textarea>
+                </div>
+
+                <!-- Mensaje de Estado -->
+                <div class="status-message" id="statusMessage"></div>
+
+                <!-- Botones -->
+                <div class="button-group">
+                    <button type="submit" class="btn-submit" id="submitBtn">📤 Enviar Solicitud</button>
+                    <button type="reset" class="btn-reset" onclick="resetFields()">↻ Limpiar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="footer">
+            <p>Sistema de Solicitudes de Staff © 2024 | Todos los derechos reservados</p>
+        </div>
+    </div>
+
+    <script>
+        const WEBHOOK_URL = 'https://discord.com/api/webhooks/1463414784039845963/B73PbjeZVg_qHSSI-tScoKO7DTbUb_Hbb84kiLfFJ8aoTOenebqc9DHNlCVh-rbdGj8q';
+
+        const form = document.getElementById('applicationForm');
+        const statusMessage = document.getElementById('statusMessage');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Mostrar/Ocultar campos según el rango seleccionado
+        function updateFields() {
+            const position = document.getElementById('position').value;
+            
+            // Ocultar todos los campos específicos
+            document.getElementById('adminFields').classList.add('hidden');
+            document.getElementById('scriptingKnowledge').classList.add('hidden');
+            document.getElementById('adminHelp').classList.add('hidden');
+            document.getElementById('adminPromotion').classList.add('hidden');
+            document.getElementById('developerFields').classList.add('hidden');
+            document.getElementById('devScriptingKnowledge').classList.add('hidden');
+            document.getElementById('devHelp').classList.add('hidden');
+            document.getElementById('devPromotion').classList.add('hidden');
+            document.getElementById('helperFields').classList.add('hidden');
+            document.getElementById('helperHelp').classList.add('hidden');
+            document.getElementById('helperPromotion').classList.add('hidden');
+
+            // Mostrar campos según la selección
+            if (position === 'admin') {
+                document.getElementById('adminFields').classList.remove('hidden');
+                document.getElementById('scriptingKnowledge').classList.remove('hidden');
+                document.getElementById('adminHelp').classList.remove('hidden');
+                document.getElementById('adminPromotion').classList.remove('hidden');
+            } else if (position === 'developer') {
+                document.getElementById('developerFields').classList.remove('hidden');
+                document.getElementById('devScriptingKnowledge').classList.remove('hidden');
+                document.getElementById('devHelp').classList.remove('hidden');
+                document.getElementById('devPromotion').classList.remove('hidden');
+            } else if (position === 'helper') {
+                document.getElementById('helperFields').classList.remove('hidden');
+                document.getElementById('helperHelp').classList.remove('hidden');
+                document.getElementById('helperPromotion').classList.remove('hidden');
+            }
+        }
+
+        // Limpiar campos específicos al resetear
+        function resetFields() {
+            updateFields();
+        }
+
+        // Manejar el envío del formulario
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const discordUser = document.getElementById('discordUser').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const position = document.getElementById('position').value;
+
+            // Validaciones básicas
+            if (!discordUser) {
+                showStatus('Por favor ingresa tu usuario de Discord', 'error');
+                return;
+            }
+
+            if (!email || !email.includes('@')) {
+                showStatus('Por favor ingresa un correo válido', 'error');
+                return;
+            }
+
+            if (!position) {
+                showStatus('Por favor selecciona un puesto', 'error');
+                return;
+            }
+
+            // Validar campos específicos según el rango
+            if (position === 'admin') {
+                const scriptingLevel = document.getElementById('scriptingLevel').value;
+                const scriptingDesc = document.getElementById('scriptingDesc').value.trim();
+                const adminHelpDesc = document.getElementById('adminHelpDesc').value.trim();
+                const adminPromotionDesc = document.getElementById('adminPromotionDesc').value.trim();
+
+                if (!scriptingLevel || !scriptingDesc || !adminHelpDesc || !adminPromotionDesc) {
+                    showStatus('Por favor completa todos los campos requeridos para Admin', 'error');
+                    return;
+                }
+            } else if (position === 'developer') {
+                const devScriptingLevel = document.getElementById('devScriptingLevel').value;
+                const devScriptingDesc = document.getElementById('devScriptingDesc').value.trim();
+                const devHelpDesc = document.getElementById('devHelpDesc').value.trim();
+                const devPromotionDesc = document.getElementById('devPromotionDesc').value.trim();
+
+                if (!devScriptingLevel || !devScriptingDesc || !devHelpDesc || !devPromotionDesc) {
+                    showStatus('Por favor completa todos los campos requeridos para Developer', 'error');
+                    return;
+                }
+            } else if (position === 'helper') {
+                const helperWhy = document.getElementById('helperWhy').value.trim();
+                const helperHelpDesc = document.getElementById('helperHelpDesc').value.trim();
+                const helperPromotionDesc = document.getElementById('helperPromotionDesc').value.trim();
+
+                if (!helperWhy || !helperHelpDesc || !helperPromotionDesc) {
+                    showStatus('Por favor completa todos los campos requeridos para Helper', 'error');
+                    return;
+                }
+            }
+
+            // Mostrar mensaje de carga
+            let positionName = position === 'admin' ? 'Admin' : position === 'developer' ? 'Developer' : 'Helper';
+            showStatus('⏳ Analizando solicitud para ser ' + positionName + '...', 'info');
+            submitBtn.disabled = true;
+
+            // Construir el mensaje para Discord
+            let embedDescription = '';
+            let embedColor = position === 'admin' ? 16711680 : position === 'developer' ? 16776960 : 65280; // Rojo para Admin, Amarillo para Developer, Verde para Helper
+
+            if (position === 'admin') {
+                const scriptingLevel = document.getElementById('scriptingLevel').value;
+                const scriptingDesc = document.getElementById('scriptingDesc').value;
+                const adminHelpDesc = document.getElementById('adminHelpDesc').value;
+                const adminPromotionDesc = document.getElementById('adminPromotionDesc').value;
+
+                embedDescription = `
+**Usuario Discord:** ${discordUser}
+**Correo:** ${email}
+**Puesto:** Admin
+
+**Nivel de Scripting:** ${scriptingLevel}
+
+**Conocimiento en Scripting:**
+${scriptingDesc}
+
+**¿Cómo ayudaría al servidor?**
+${adminHelpDesc}
+
+**¿Cómo promocionaría el Discord?**
+${adminPromotionDesc}
+                `.trim();
+            } else if (position === 'developer') {
+                const devScriptingLevel = document.getElementById('devScriptingLevel').value;
+                const devScriptingDesc = document.getElementById('devScriptingDesc').value;
+                const devHelpDesc = document.getElementById('devHelpDesc').value;
+                const devPromotionDesc = document.getElementById('devPromotionDesc').value;
+
+                embedDescription = `
+**Usuario Discord:** ${discordUser}
+**Correo:** ${email}
+**Puesto:** Developer
+
+**Nivel de Scripting:** ${devScriptingLevel}
+
+**Conocimiento en Scripting:**
+${devScriptingDesc}
+
+**¿Cómo ayudaría al servidor?**
+${devHelpDesc}
+
+**¿Cómo promocionaría el Discord?**
+${devPromotionDesc}
+                `.trim();
+            } else if (position === 'helper') {
+                const helperWhy = document.getElementById('helperWhy').value;
+                const helperHelpDesc = document.getElementById('helperHelpDesc').value;
+                const helperPromotionDesc = document.getElementById('helperPromotionDesc').value;
+
+                embedDescription = `
+**Usuario Discord:** ${discordUser}
+**Correo:** ${email}
+**Puesto:** Helper
+
+**¿Por qué quieres ser Helper?**
+${helperWhy}
+
+**¿Cómo ayudarías a los miembros?**
+${helperHelpDesc}
+
+**¿Cómo promocionaría el Discord?**
+${helperPromotionDesc}
+                `.trim();
+            }
+
+            // Enviar a Discord
+            try {
+                const payload = {
+                    content: '@everyone',
+                    embeds: [
+                        {
+                            title: `📋 Nueva Solicitud de ${position === 'admin' ? 'Admin' : position === 'developer' ? 'Developer' : 'Helper'}`,
+
+                            description: embedDescription,
+                            color: embedColor,
+                            footer: {
+                                text: 'Sistema de Solicitudes de Staff'
+                            },
+                            timestamp: new Date().toISOString()
+                        }
+                    ]
+                };
+
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    showStatus('✅ ¡Solicitud enviada correctamente! Nos pondremos en contacto pronto.', 'success');
+                    form.reset();
+                    resetFields();
+                    submitBtn.disabled = false;
+                } else {
+                    showStatus('❌ Error al enviar la solicitud. Intenta nuevamente.', 'error');
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showStatus('❌ Error de conexión. Intenta más tarde.', 'error');
+                submitBtn.disabled = false;
+            }
+        });
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusMessage.className = 'status-message';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
